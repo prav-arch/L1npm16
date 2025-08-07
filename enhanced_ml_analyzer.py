@@ -18,11 +18,16 @@ try:
     from sklearn.cluster import DBSCAN
     from sklearn.svm import OneClassSVM
     from sklearn.preprocessing import StandardScaler
-    import clickhouse_connect
     ML_AVAILABLE = True
 except ImportError as e:
     print(f"ML dependencies not available: {e}")
     ML_AVAILABLE = False
+
+try:
+    import clickhouse_connect
+    CLICKHOUSE_AVAILABLE = True
+except ImportError:
+    CLICKHOUSE_AVAILABLE = False
 
 class EnhancedMLAnalyzer:
     """Enhanced analyzer with detailed ML algorithm reporting"""
@@ -63,6 +68,11 @@ class EnhancedMLAnalyzer:
     
     def setup_clickhouse(self):
         """Setup ClickHouse connection"""
+        if not CLICKHOUSE_AVAILABLE:
+            print("ClickHouse module not available, skipping database connection")
+            self.clickhouse_client = None
+            return
+            
         try:
             self.clickhouse_client = clickhouse_connect.get_client(
                 host='localhost',
